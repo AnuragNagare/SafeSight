@@ -1,0 +1,69 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  edge:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    defaults:
+      run:
+        working-directory: edge
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[onnx,dev]"
+      - run: ruff check .
+      - name: real models and test video (for the real-footage tests)
+        run: |
+          python ../scripts/download_models.py yolox_nano.onnx rtmpose_t.onnx
+          python ../scripts/download_test_video.py
+      - run: pytest -q
+      - run: safesight-edge demo --out /tmp/demo
+
+  cloud:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ss
+          POSTGRES_PASSWORD: ss
+          POSTGRES_DB: sstest
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: cloud
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install -e ".[dev,postgres]" && pip install -e ../edge
+      - run: ruff check .
+      - run: pytest -q
+      - name: same tests on PostgreSQL
+        run: pytest -q
+        env:
+          SAFESIGHT_TEST_DATABASE_URL: postgresql+psycopg://ss:ss@localhost:5432/sstest
+
+  dashboard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloud/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build

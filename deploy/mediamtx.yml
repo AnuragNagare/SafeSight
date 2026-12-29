@@ -1,0 +1,12 @@
+# MediaMTX config for fake CCTV cameras during development.
+# Run MediaMTX (https://github.com/bluenviron/mediamtx), then scripts/fake_cameras.py
+# publishes video files to rtsp://localhost:8554/cam1, cam2, ...
+
+rtspAddress: :8554
+rtmp: no
+hls: no
+webrtc: no
+srt: no
+
+paths:
+  all_others:

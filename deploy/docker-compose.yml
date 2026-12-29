@@ -1,0 +1,68 @@
+# SafeSight cloud: PostgreSQL + MinIO (S3-compatible clip storage) + API/dashboard + worker.
+#
+#   cp deploy/.env.example deploy/.env      # then edit the secrets in it
+#   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+#   docker compose -f deploy/docker-compose.yml exec api safesight-cloud create-admin --email you@example.com
+#   docker compose -f deploy/docker-compose.yml exec api safesight-cloud create-site --id site1 --name "Site 1" \
+#       --route telegram:<chat id>:high
+#   open http://localhost:8000
+
+x-cloud: &cloud
+  build: { context: .., dockerfile: cloud/Dockerfile }
+  image: safesight-cloud:0.4.0
+  restart: unless-stopped
+  environment:
+    SAFESIGHT_DATABASE_URL: postgresql+psycopg://safesight:${POSTGRES_PASSWORD}@db:5432/safesight
+    SAFESIGHT_STORAGE: s3
+    SAFESIGHT_S3_BUCKET: safesight
+    SAFESIGHT_S3_ENDPOINT: http://minio:9000
+    AWS_ACCESS_KEY_ID: ${MINIO_USER}
+    AWS_SECRET_ACCESS_KEY: ${MINIO_PASSWORD}
+    SAFESIGHT_SECRET_KEY: ${SAFESIGHT_SECRET_KEY}
+    SAFESIGHT_PUBLIC_URL: ${SAFESIGHT_PUBLIC_URL:-http://localhost:8000}
+    SAFESIGHT_RETENTION_DAYS: ${SAFESIGHT_RETENTION_DAYS:-30}
+    SAFESIGHT_TELEGRAM_BOT_TOKEN: ${SAFESIGHT_TELEGRAM_BOT_TOKEN:-}
+    SAFESIGHT_WHATSAPP_TOKEN: ${SAFESIGHT_WHATSAPP_TOKEN:-}
+    SAFESIGHT_WHATSAPP_PHONE_ID: ${SAFESIGHT_WHATSAPP_PHONE_ID:-}
+    SAFESIGHT_WHATSAPP_TEMPLATE: ${SAFESIGHT_WHATSAPP_TEMPLATE:-}
+    SAFESIGHT_SMTP_HOST: ${SAFESIGHT_SMTP_HOST:-}
+    SAFESIGHT_SMTP_USER: ${SAFESIGHT_SMTP_USER:-}
+    SAFESIGHT_SMTP_PASSWORD: ${SAFESIGHT_SMTP_PASSWORD:-}
+  depends_on:
+    db: { condition: service_healthy }
+    minio: { condition: service_started }
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: safesight
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: safesight
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U safesight"]
+      interval: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address :9001
+    environment:
+      MINIO_ROOT_USER: ${MINIO_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD}
+    volumes: [miniodata:/data]
+
+  api:
+    <<: *cloud
+    ports: ["8000:8000"]
+
+  worker:
+    <<: *cloud
+    command: ["safesight-cloud", "worker"]
+
+volumes:
+  pgdata:
+  miniodata:

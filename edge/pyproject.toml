@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "safesight-edge"
+version = "0.4.0"
+description = "SafeSight edge: on-site CCTV analytics for workplace safety (PPE, restricted zones, falls)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.24",
+    "opencv-python>=4.8",
+    "scipy>=1.10",
+    "PyYAML>=6.0",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+onnx = ["onnxruntime>=1.17"]
+gpu = ["onnxruntime-gpu>=1.17"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+safesight-edge = "safesight_edge.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["safesight_edge*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["B905"]

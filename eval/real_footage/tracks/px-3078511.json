@@ -1,0 +1,1 @@
+{"tracks": {"1": {"t0": 0.2, "t1": 15.72, "frames": 156, "max_h": 389.70000000000005}}, "events": [{"rule": "ppe", "label": "no_helmet", "track_id": 1, "t_start": 0.2, "t_fired": 3.1, "box_norm": [0.1352, 0.4056, 0.2399, 0.9314], "zone": null, "frame_index": 93}]}

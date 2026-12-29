@@ -1,0 +1,45 @@
+# Copy this file per camera and edit it. Zone points are normalised: [x, y] in 0..1.
+# One camera with the full set: COCO person detector + SafeSight PPE model + pose.
+# Models: python scripts/download_models.py   and   ml/train_yolox.py (-> models/safesight_ppe_nano.onnx)
+
+id: dock-cam-01
+name: Loading dock 1
+source: rtsp://localhost:8554/cam1
+out_dir: ../outbox
+process_fps: 10
+
+detector:
+  kind: multi
+  models:
+    - kind: onnx-yolox                 # people: the COCO model is trained on far more people
+      model_path: ../models/yolox_tiny.onnx
+      classes: coco
+      keep: [person]
+      conf_threshold: 0.3
+    - kind: onnx-yolox                 # PPE: SafeSight's own model, only its PPE classes are used
+      model_path: ../models/safesight_ppe_nano.onnx
+      classes: [person, helmet, vest, no_helmet, no_vest]
+      keep: [helmet, vest, no_helmet, no_vest]
+      conf_threshold: 0.3
+
+ppe:
+  positive: {helmet: [helmet], vest: [vest]}
+  negative: {helmet: [no_helmet], vest: [no_vest]}
+
+pose:
+  enabled: true
+  model_path: ../models/rtmpose_t.onnx
+
+rules:
+  ppe:
+    min_duration_s: 3.0
+    vote_ratio: 0.7
+    cooldown_s: 120
+    params: {required: [helmet, vest], min_person_height_px: 80}
+  zone: {min_duration_s: 1.0, cooldown_s: 30}
+  fall: {min_duration_s: 2.0}
+  posture: {min_duration_s: 2.0, cooldown_s: 300}
+
+zones:
+  - name: Forklift lane
+    polygon: [[0.62, 0.55], [0.95, 0.55], [0.95, 0.95], [0.62, 0.95]]

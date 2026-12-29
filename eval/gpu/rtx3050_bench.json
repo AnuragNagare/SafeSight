@@ -1,0 +1,222 @@
+{
+  "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU, 6144 MiB, 621.24",
+  "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel x16",
+  "python": "3.13.12",
+  "onnxruntime": "1.32.0",
+  "providers": [
+    "TensorrtExecutionProvider",
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "models": {
+    "yolox_s.onnx|cpu|b1": {
+      "provider": "CPUExecutionProvider",
+      "batch": 1,
+      "ms": 53.51,
+      "ms_per_image": 53.51
+    },
+    "yolox_s.onnx|cpu|b8": {
+      "skipped": "model has a fixed batch of 1"
+    },
+    "yolox_s.onnx|cuda|b1": {
+      "provider": "CUDAExecutionProvider",
+      "batch": 1,
+      "ms": 11.81,
+      "ms_per_image": 11.81
+    },
+    "yolox_s.onnx|cuda|b8": {
+      "skipped": "model has a fixed batch of 1"
+    },
+    "yolox_s.onnx|tensorrt|b1": {
+      "provider": "TensorrtExecutionProvider",
+      "batch": 1,
+      "ms": 4.63,
+      "ms_per_image": 4.63
+    },
+    "yolox_s.onnx|tensorrt|b8": {
+      "skipped": "model has a fixed batch of 1"
+    },
+    "safesight_ppe_s.onnx|cpu|b1": {
+      "provider": "CPUExecutionProvider",
+      "batch": 1,
+      "ms": 51.43,
+      "ms_per_image": 51.43
+    },
+    "safesight_ppe_s.onnx|cpu|b8": {
+      "provider": "CPUExecutionProvider",
+      "batch": 8,
+      "ms": 2106.07,
+      "ms_per_image": 263.26
+    },
+    "safesight_ppe_s.onnx|cuda|b1": {
+      "provider": "CUDAExecutionProvider",
+      "batch": 1,
+      "ms": 13.33,
+      "ms_per_image": 13.33
+    },
+    "safesight_ppe_s.onnx|cuda|b8": {
+      "provider": "CUDAExecutionProvider",
+      "batch": 8,
+      "ms": 79.48,
+      "ms_per_image": 9.94
+    },
+    "safesight_ppe_s.onnx|tensorrt|b1": {
+      "provider": "TensorrtExecutionProvider",
+      "batch": 1,
+      "ms": 4.62,
+      "ms_per_image": 4.62
+    },
+    "safesight_ppe_s.onnx|tensorrt|b8": {
+      "provider": "TensorrtExecutionProvider",
+      "batch": 8,
+      "ms": 25.06,
+      "ms_per_image": 3.13
+    },
+    "safesight_ppe_nano.onnx|cpu|b1": {
+      "provider": "CPUExecutionProvider",
+      "batch": 1,
+      "ms": 78.4,
+      "ms_per_image": 78.4
+    },
+    "safesight_ppe_nano.onnx|cpu|b8": {
+      "provider": "CPUExecutionProvider",
+      "batch": 8,
+      "ms": 478.84,
+      "ms_per_image": 59.85
+    },
+    "safesight_ppe_nano.onnx|cuda|b1": {
+      "provider": "CUDAExecutionProvider",
+      "batch": 1,
+      "ms": 11.16,
+      "ms_per_image": 11.16
+    },
+    "safesight_ppe_nano.onnx|cuda|b8": {
+      "provider": "CUDAExecutionProvider",
+      "batch": 8,
+      "ms": 17.99,
+      "ms_per_image": 2.25
+    },
+    "safesight_ppe_nano.onnx|tensorrt|b1": {
+      "provider": "TensorrtExecutionProvider",
+      "batch": 1,
+      "ms": 2.5,
+      "ms_per_image": 2.5
+    },
+    "safesight_ppe_nano.onnx|tensorrt|b8": {
+      "provider": "TensorrtExecutionProvider",
+      "batch": 8,
+      "ms": 7.03,
+      "ms_per_image": 0.88
+    },
+    "rtmpose_t.onnx|cpu|b1": {
+      "provider": "CPUExecutionProvider",
+      "batch": 1,
+      "ms": 2.29,
+      "ms_per_image": 2.29
+    },
+    "rtmpose_t.onnx|cpu|b8": {
+      "provider": "CPUExecutionProvider",
+      "batch": 8,
+      "ms": 13.6,
+      "ms_per_image": 1.7
+    },
+    "rtmpose_t.onnx|cuda|b1": {
+      "provider": "CUDAExecutionProvider",
+      "batch": 1,
+      "ms": 2.56,
+      "ms_per_image": 2.56
+    },
+    "rtmpose_t.onnx|cuda|b8": {
+      "provider": "CUDAExecutionProvider",
+      "batch": 8,
+      "ms": 5.35,
+      "ms_per_image": 0.67
+    },
+    "rtmpose_t.onnx|tensorrt|b1": {
+      "provider": "TensorrtExecutionProvider",
+      "batch": 1,
+      "ms": 1.2,
+      "ms_per_image": 1.2
+    },
+    "rtmpose_t.onnx|tensorrt|b8": {
+      "provider": "TensorrtExecutionProvider",
+      "batch": 8,
+      "ms": 2.72,
+      "ms_per_image": 0.34
+    }
+  },
+  "pipeline": {
+    "2 workers (brickwork)|cuda": {
+      "detector_runtime": "CUDAExecutionProvider,CUDAExecutionProvider",
+      "avg_people_per_frame": 2.0,
+      "frame_ms": 52.7,
+      "stage_ms": {
+        "detect": 37.08,
+        "track_ppe": 0.12,
+        "pose": 3.53,
+        "privacy": 1.85,
+        "rules": 0.3,
+        "render_io": 11.16,
+        "frame": 54.04
+      },
+      "max_fps_one_camera": 19.0,
+      "cameras_supported": 1
+    },
+    "2 workers (brickwork)|tensorrt": {
+      "detector_runtime": "TensorrtExecutionProvider,TensorrtExecutionProvider",
+      "avg_people_per_frame": 2.0,
+      "frame_ms": 42.3,
+      "stage_ms": {
+        "detect": 25.23,
+        "track_ppe": 0.11,
+        "pose": 2.79,
+        "privacy": 1.81,
+        "rules": 0.29,
+        "render_io": 11.1,
+        "frame": 41.33
+      },
+      "max_fps_one_camera": 23.7,
+      "cameras_supported": 2
+    },
+    "12 workers (concrete pour)|cuda": {
+      "detector_runtime": "CUDAExecutionProvider,CUDAExecutionProvider",
+      "avg_people_per_frame": 10.6,
+      "frame_ms": 84.8,
+      "stage_ms": {
+        "detect": 41.34,
+        "track_ppe": 0.46,
+        "pose": 12.14,
+        "privacy": 2.54,
+        "rules": 0.87,
+        "render_io": 27.75,
+        "frame": 85.11
+      },
+      "max_fps_one_camera": 11.8,
+      "cameras_supported": 1
+    },
+    "12 workers (concrete pour)|tensorrt": {
+      "detector_runtime": "TensorrtExecutionProvider,TensorrtExecutionProvider",
+      "avg_people_per_frame": 10.6,
+      "frame_ms": 74.9,
+      "stage_ms": {
+        "detect": 30.99,
+        "track_ppe": 0.46,
+        "pose": 9.69,
+        "privacy": 2.55,
+        "rules": 0.9,
+        "render_io": 27.96,
+        "frame": 72.56
+      },
+      "max_fps_one_camera": 13.3,
+      "cameras_supported": 1
+    }
+  },
+  "errors": [],
+  "dll_dirs": [
+    "D:\\Git hub project\\SafeSight\\.venv-bench\\Lib\\site-packages\\tensorrt_libs",
+    "D:\\Git hub project\\SafeSight\\.venv-bench\\Lib\\site-packages\\tensorrt_bindings",
+    "D:\\Git hub project\\SafeSight\\.venv-bench\\Lib\\site-packages\\nvidia\\cu13\\bin",
+    "D:\\Git hub project\\SafeSight\\.venv-bench\\Lib\\site-packages\\nvidia\\cudnn\\bin",
+    "D:\\Git hub project\\SafeSight\\.venv-bench\\Lib\\site-packages\\nvidia\\cu13\\lib"
+  ]
+}

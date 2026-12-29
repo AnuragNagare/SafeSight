@@ -1,0 +1,40 @@
+# Real footage test: OpenCV's pedestrian clip (data/vtest.avi, downloaded by
+# scripts/download_test_video.py). People walk past a taped-off car park, which is set as a
+# restricted zone. No PPE here: the COCO person model has no helmet classes.
+
+id: street-cam-03
+name: Street 3
+source: ../data/vtest.avi
+out_dir: ../outbox
+
+detector:
+  kind: onnx-yolox
+  model_path: ../models/yolox_tiny.onnx
+  classes: coco
+  keep: [person]
+  conf_threshold: 0.3
+
+pose:
+  enabled: true
+  model_path: ../models/rtmpose_t.onnx
+  every_n_frames: 2
+  min_box_height: 50
+
+tracker:
+  min_hits: 3
+  max_lost_s: 1.5
+
+rules:
+  ppe: {enabled: false}
+  zone: {min_duration_s: 1.0, vote_ratio: 0.8, cooldown_s: 30}
+  fall: {min_duration_s: 2.0}
+  posture: {min_duration_s: 2.0}
+
+zones:
+  - name: Taped car park
+    # the far edge follows the car park's kerb exactly: the back path is only a few pixels
+    # away at this distance, and a looser edge raised false alarms for people walking on it
+    polygon: [[0.0, 0.285], [0.22, 0.335], [0.39, 0.355], [0.58, 0.34], [0.80, 0.235],
+              [0.62, 0.218], [0.48, 0.232], [0.40, 0.268], [0.0, 0.258]]
+
+clips: {pre_s: 4, post_s: 4}

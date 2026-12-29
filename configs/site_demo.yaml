@@ -1,0 +1,11 @@
+# Four cameras in one process, sharing one detector and one pose model.
+# Here all four replay the same test clip at real-time speed, like live cameras.
+site: Demo site (4 cameras)
+cameras: [real_street.yaml, real_street_2.yaml, real_street_3.yaml, real_street_4.yaml]
+
+# Send events to the SafeSight cloud (see cloud/README.md). The key comes from an environment
+# variable so it never lands in git.
+# uploader:
+#   url: http://localhost:8000
+#   api_key_env: SAFESIGHT_API_KEY
+# heartbeat_s: 60
